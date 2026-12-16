@@ -1,5 +1,7 @@
 # CraftDesk
 
+[![CI](https://github.com/NickSoltau/craftDesk/actions/workflows/ci.yml/badge.svg)](https://github.com/NickSoltau/craftDesk/actions/workflows/ci.yml)
+
 **Live demo:** https://craft-desk-rho.vercel.app (Stripe in test mode, walkthrough below)
 
 A booking and job-management app for small service businesses (e.g. repair
@@ -53,19 +55,40 @@ complete a payment without real charges:
 - Stripe (payment links)
 - Deployed on Vercel
 
-## Running locally
+## Local development
+
+The app can run against a local Supabase stack, so you can test without touching production data. The database is rebuilt from the migrations in `supabase/migrations/` and the demo data in `supabase/seed.sql`.
+
+**You need:** Node, and Docker Desktop running (on Windows it uses WSL2).
+
+**Start**
 
 ```bash
-git clone https://github.com/NickSoltau/craftDesk.git
-cd craftDesk
 npm install
+npx supabase start    # first run downloads images and can take a few minutes
 npm run dev
 ```
 
-Requires a Supabase project with the matching schema. Put `VITE_SUPABASE_URL` and
-`VITE_SUPABASE_ANON_KEY` in a `.env` file. The Stripe and Resend keys
-(`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, and `SITE_URL`) are
-set as Supabase Edge Function secrets, and you need a Stripe account for payment links.
+With `.env.development.local` in place, `npm run dev` points at the local database. Then open:
+
+- Customer booking form (no login needed): http://localhost:5173/book/mikes-glove-shop
+- Owner dashboard (log in here to approve requests): http://localhost:5173/login, with `owner@example.com` / `password123` (local seed only, a different account from the live demo login in "Try it yourself")
+
+**Reset the local database** (rebuilds it from the migrations and the seed):
+
+```bash
+npx supabase db reset
+```
+
+**Stop**
+
+```bash
+npx supabase stop
+```
+
+**Edge Function secrets** (only needed to test payments and emails): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY` and `SITE_URL` are set as Supabase Edge Function secrets, and you need a Stripe account for payment links.
+
+**Point the app at production instead:** delete `.env.development.local` and restart `npm run dev`. The file is gitignored, so it never gets committed.
 
 ## Security
 
